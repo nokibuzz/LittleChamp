@@ -1,0 +1,8 @@
+.godot/
+.tools/
+dist/
+*.keystore
+*.jks
+export_credentials.cfg
+.DS_Store
+__pycache__/

@@ -1,0 +1,155 @@
+{
+  "happy": {
+    "text": "Јеее! Ја сам срећан.",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "c7b3cfdecb1bde3a7f94f69e75c7ba8770775d69b4b200b8d2701743144ca478",
+    "processing": "trim-loudness-v1"
+  },
+  "welcome": {
+    "text": "Ћао, Алексеј! Хајде да се играмо!",
+    "role": "narrator",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "5567641756e4a79ded2722b65f1fa861019de43b16539efb80da886d27843581",
+    "processing": "trim-loudness-v1"
+  },
+  "bar": {
+    "text": "Алексеј, направи свој напитак!",
+    "role": "narrator",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "64b0c3d1b5dc170afe51b45b5813c87c935f6be38db9fffb37b916d7ef162c0f",
+    "processing": "trim-loudness-v1"
+  },
+  "water": {
+    "text": "Алексеј, додај мало воде.",
+    "role": "narrator",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "093f086f7fe4f5adaff1292c0b0841dd4dbde9b442e50799ff0f8c6e7ee298bc",
+    "processing": "trim-loudness-v1"
+  },
+  "ice": {
+    "text": "Додај лед, Алексеј.",
+    "role": "narrator",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "425182c78a30f75bfd9224183698e193e87fadf5da314a1f3179e9322026a67c",
+    "processing": "trim-loudness-v1"
+  },
+  "cola": {
+    "text": "Кока Кола није здрава.",
+    "role": "narrator",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "a31264a0e6a9acea08da06ce40edf6dac94784e3cabde5f30af54f18cec47699",
+    "processing": "trim-loudness-v1"
+  },
+  "thanks": {
+    "text": "Хвала, Алексеј! Баш је укусно!",
+    "role": "footballer",
+    "voice": "sr-RS-NicholasNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "49ba38b0f73637aaf09b0024c82b560b694e851a95e2b44bf3dbaa43a04c4b4d",
+    "processing": "trim-loudness-v1"
+  },
+  "piano": {
+    "text": "Свирај, Алексеј! Додирни обојену плочицу.",
+    "role": "narrator",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "1a7c4d0b003fb56317dcd78707f5e7906d4e0c865ec1f8461dde9bfaba3afc0e",
+    "processing": "trim-loudness-v1"
+  },
+  "bravo": {
+    "text": "Браво, Алексеј!",
+    "role": "footballer",
+    "voice": "sr-RS-NicholasNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "fb88a409b858e1c5e2ad2abaf96ee05e8a354b3ae0811ab952bbe246b77eba7e",
+    "processing": "trim-loudness-v1"
+  },
+  "return_pass": {
+    "text": "Враћам ти лопту, Алексеј.",
+    "role": "footballer",
+    "voice": "sr-RS-NicholasNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "ad5db4ae94dc8cdbf7b8894433047caa0656193d39664b1d0a85a46b1131f407",
+    "processing": "trim-loudness-v1"
+  },
+  "pass": {
+    "text": "Хајде, Алексеј, додај ми лопту.",
+    "role": "footballer",
+    "voice": "sr-RS-NicholasNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "f21f87c1bfd02e1c64319ee13592e18254e027738f44dfa4152a260016d36293",
+    "processing": "trim-loudness-v1"
+  },
+  "shoot": {
+    "text": "Шутни, Алексеј!",
+    "role": "footballer",
+    "voice": "sr-RS-NicholasNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "bb0c9381f7bbe876ac04311519b663aa46deecfc8987ed35de4fdffb4c0aa824",
+    "processing": "trim-loudness-v1"
+  },
+  "goal": {
+    "text": "Браво, Алексеј!",
+    "role": "footballer",
+    "voice": "sr-RS-NicholasNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "fb88a409b858e1c5e2ad2abaf96ee05e8a354b3ae0811ab952bbe246b77eba7e",
+    "processing": "trim-loudness-v1"
+  },
+  "offer_drink": {
+    "text": "Халанде, хоћеш пић?",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "92ab96db7e96ba962670fb0b62e69def8c8629c7295a94c6d6d48496a8e4a4d7",
+    "processing": "trim-loudness-v1"
+  },
+  "request_ball": {
+    "text": "Халанде, додај лопту.",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "ffacd05739ae5af2e73d43f069f2eba2bc44902062daa49cfb216916e15ac554",
+    "processing": "trim-loudness-v1"
+  },
+  "lose_corner": {
+    "text": "Иди у ћошак!",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+18%",
+    "pitch": "+34Hz",
+    "sha256": "750b0f81fee5fd619cc3066ec8077025f1d94c036345c4134c73a2590556fb3b",
+    "processing": "trim-loudness-v1"
+  },
+  "lose_meme": {
+    "text": "Сикс, севен, кидара!",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "27483be7ab64bdecad1d60fb8b150f93f20075bafdd22ee7a669d55cfaea6df4",
+    "processing": "trim-loudness-v1"
+  }
+}
