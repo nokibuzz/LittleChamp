@@ -8,7 +8,7 @@ Privatna Android igrica za Alekseja, uzrasta 3–5 godina. Verzija **0.5.0**. Al
 2. Otvori APK u aplikaciji za fajlove. Ako Android zatraži, dozvoli toj aplikaciji instaliranje iz tog izvora.
 3. Izaberi **Instaliraj**, pa **Otvori**. Internet nije potreban ni za jednu aktivnost.
 
-Nova verzija koristi isti paket i isti potpis kao 0.1.0–0.4.0: instaliraj je kao **ažuriranje**, bez brisanja prethodne aplikacije.
+Od verzije 0.5.0 paket se zove `rs.littlechamp.family`, pa se instalira kao **nova aplikacija**. Stara instalacija „Boba stadion“ (`rs.bobastadion.family`) može se obrisati; njeni lokalni rekordi i podešavanja ne prelaze automatski.
 
 Ovo je privatna test verzija potpisana lokalnim Godot debug ključem, a ne izdanje za Google Play. Podržani su Android 7.0+ i ARM/ARM64 uređaji. Sačuvaj ključ u `.tools/editor_data/keystores/debug.keystore` ako želiš da buduće verzije ažuriraju ovu instalaciju bez deinstalacije. Ključ nije deo izvornog paketa za deljenje.
 

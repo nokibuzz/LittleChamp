@@ -34,8 +34,8 @@ Obuhvaćeno:
 
 ## Android paket
 
-- APK je uspešno izvezen i potpisan. Paket i sertifikat odgovaraju prethodnoj verziji, tako da je predviđena instalacija kao ažuriranje. `apksigner verify --verbose` potvrđuje v2 i v3 potpise.
-- Paket: `rs.bobastadion.family`, verzija `0.5.0` / code `6`.
+- APK je uspešno izvezen i potpisan. Paket je preimenovan u `rs.littlechamp.family`, pa se instalira kao nova aplikacija, a ne kao ažuriranje verzija 0.1.0–0.4.0. `apksigner verify --verbose` potvrđuje v2 i v3 potpise.
+- Paket: `rs.littlechamp.family`, verzija `0.5.0` / code `6`.
 - Minimum: Android API 24, odnosno Android 7.0. Target: API 36.
 - Arhitekture: `arm64-v8a` i `armeabi-v7a`.
 - `aapt dump permissions` ne prikazuje tražene Android dozvole. Nema INTERNET, CAMERA ili RECORD_AUDIO dozvole.
@@ -53,7 +53,7 @@ Korisnik je potvrdio da verzija 0.1.0 radi na njegovom Android telefonu. Verzija
 
 Prva ručna proba:
 
-1. Instalirati novi APK kao ažuriranje postojeće aplikacije, pa pokrenuti u avionskom režimu.
+1. Instalirati novi APK (nova aplikacija; staru „Boba stadion“ instalaciju po želji obrisati), pa pokrenuti u avionskom režimu.
 2. Napraviti sva tri napitka; posle sipanja nagnuti telefon u stranu i prema ustima, pa ga vratiti. Ponoviti iz ravnog početnog položaja. Proveriti zaustavljanje zvuka i praznu čašu.
 3. Poslušati „Coca Cola nije zdrava“ (više ne sme da se čuje „minus“), dečakove replike, obe reakcije na promašaj i „Bravo, Aleksej!“. Izgubiti i ponoviti Piano Tiles, odigrati dodavanja do Halandovog šuta i probati direktan šut dodirom gola.
 4. Zaključati telefon i vratiti se u igru; proveriti zvuk.
