@@ -22,6 +22,7 @@ shader_type canvas_item;
 render_mode blend_disabled;
 uniform sampler2D prev : filter_linear, repeat_disable;
 uniform vec2 world = vec2(720.0, 1280.0);
+uniform vec2 origin = vec2(0.0);
 uniform float dt = 0.016;
 uniform float time = 0.0;
 uniform float fade = 0.11;
@@ -61,8 +62,8 @@ void fragment() {
 	if (reset) {
 		COLOR = vec4(0.0, 0.0, 0.0, 1.0);
 	} else {
-		vec2 p = UV * world;
-		vec3 c = texture(prev, (p - flow(p) * dt) / world).rgb;
+		vec2 p = UV * world + origin;
+		vec3 c = texture(prev, (p - flow(p) * dt - origin) / world).rgb;
 		c *= 1.0 - fade * dt;
 		// Stochastic rounding: 8-bit dye keeps fading instead of getting stuck.
 		c += (hash(p + fract(time) * vec2(91.7, 37.3)) - 0.5) / 255.0;
@@ -74,11 +75,12 @@ void fragment() {
 const DISPLAY_SHADER := """
 shader_type canvas_item;
 uniform vec4 ripples[6]; // center.xy (world px), age, strength
+uniform vec2 world = vec2(720.0, 1280.0);
+uniform vec2 origin = vec2(0.0);
 uniform vec3 deep_top = vec3(0.035, 0.07, 0.16);
 uniform vec3 deep_bottom = vec3(0.09, 0.04, 0.17);
 void fragment() {
-	vec2 world = vec2(720.0, 1280.0);
-	vec2 p = UV * world;
+	vec2 p = UV * world + origin;
 	vec2 off = vec2(0.0);
 	for (int i = 0; i < 6; i++) {
 		vec4 r = ripples[i];
@@ -89,7 +91,7 @@ void fragment() {
 		float env = exp(-pow((dist - front) / 70.0, 2.0)) * r.w * exp(-r.z * 1.4);
 		off += d / max(dist, 1.0) * sin((dist - front) * 0.09) * env * 14.0;
 	}
-	vec2 uv = (p + off) / world;
+	vec2 uv = (p + off - origin) / world;
 	vec2 px = TEXTURE_PIXEL_SIZE * 1.5;
 	vec3 k = vec3(0.3, 0.5, 0.2);
 	vec3 c = texture(TEXTURE, uv).rgb;
@@ -179,7 +181,6 @@ func _ready() -> void:
 		stamp_layers.append(layer)
 	for i in range(2):
 		sim_materials[i].set_shader_parameter("prev",sims[1-i].get_texture())
-	display.size=WORLD
 	display.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	display.stretch_mode=TextureRect.STRETCH_SCALE
 	display.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -192,7 +193,31 @@ func _ready() -> void:
 	overlay.draw.connect(_draw_overlay)
 	add_child(overlay)
 	header("Čarobna voda",Color.WHITE)
+	_fit_world()
 	ambient_timer=1.2
+
+func frame_changed() -> void:
+	_fit_world()
+
+## The water covers the whole visible screen, not only the 720×1280 frame:
+## simulation coordinates stay design coordinates offset by the bleed.
+func _fit_world() -> void:
+	if sims.is_empty(): return
+	var area := full_rect()
+	var sim := Vector2i(roundi(area.size.x*float(SIM.x)/WORLD.x),roundi(area.size.y*float(SIM.y)/WORLD.y))
+	for i in range(sims.size()):
+		sims[i].size=sim
+		(sims[i].get_child(0) as Control).size=Vector2(sim)
+		stamp_layers[i].scale=Vector2(sim)/area.size
+		stamp_layers[i].position=-area.position*stamp_layers[i].scale
+		sim_materials[i].set_shader_parameter("world",area.size)
+		sim_materials[i].set_shader_parameter("origin",area.position)
+	display.position=area.position
+	display.size=area.size
+	display_material.set_shader_parameter("world",area.size)
+	display_material.set_shader_parameter("origin",area.position)
+	# Both buffers are cleared at the new size on the next two frames.
+	frame=0
 
 func cancel_gestures() -> void:
 	fingers.clear()
@@ -316,7 +341,8 @@ func stir_velocity(p: Vector2) -> Vector2:
 
 func ambient_drop() -> void:
 	# The wallpaper stays alive when nobody touches it: quiet, smaller drops.
-	var p := Vector2(fx.randf_range(90,630),fx.randf_range(240,1160))
+	var area := full_rect()
+	var p := Vector2(fx.randf_range(90,630),fx.randf_range(area.position.y+240,area.end.y-120))
 	var color := Color.from_hsv(fx.randf(),fx.randf_range(.65,.85),1.0)
 	splash(p,color,.6)
 	ambient_drops+=1
@@ -397,7 +423,7 @@ func _step_simulation(delta: float) -> void:
 
 func _draw() -> void:
 	# Seen only for the first frame, before the water texture exists.
-	Art.gradient_rect(self,Rect2(Vector2.ZERO,WORLD),Color(.035,.07,.16),Color(.09,.04,.17))
+	Art.gradient_rect(self,full_rect(),Color(.035,.07,.16),Color(.09,.04,.17))
 
 func _draw_stamps(index: int) -> void:
 	var layer := stamp_layers[index]
@@ -411,8 +437,10 @@ func _draw_stamps(index: int) -> void:
 
 func _draw_overlay() -> void:
 	var c := overlay
-	Art.gradient_rect(c,Rect2(0,0,720,170),Color(0,0,0,.32),Color(0,0,0,0))
-	Art.title(c,"Čarobna voda",Vector2(106,88),32,Color.WHITE,508,HORIZONTAL_ALIGNMENT_CENTER)
+	var area := full_rect()
+	var top := shift(-1)
+	Art.gradient_rect(c,Rect2(area.position.x,area.position.y,area.size.x,170+top-area.position.y),Color(0,0,0,.32),Color(0,0,0,0))
+	Art.title(c,"Čarobna voda",Vector2(106,88+top),32,Color.WHITE,508,HORIZONTAL_ALIGNMENT_CENTER)
 	for r in ripples:
 		var age: float=r.age
 		var a: float=clampf(1.0-age/1.3,0,1)*.45*r.strength

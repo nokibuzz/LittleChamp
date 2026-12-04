@@ -1,6 +1,6 @@
-# Provera verzije 0.5.0 za Alekseja
+# Provera verzije 0.5.1 za Alekseja
 
-Verzija: **0.5.0**. Godot **4.7.2 stable**, Compatibility renderer. APK je privatna test verzija sa debug potpisom.
+Verzija: **0.5.1**. Godot **4.7.2 stable**, Compatibility renderer. APK je privatna test verzija sa debug potpisom.
 
 ## Automatizovano
 
@@ -31,11 +31,12 @@ Obuhvaćeno:
 - Čarobna voda: kartica na početnom ekranu otvara aktivnost pravim dodirom; dve GPU ping-pong teksture; dodir pravi kap, oblike, talas i širenje boje; prevlačenje utiskuje trag, meša vodu i pušta oblike za prstom; dva prsta istovremeno dobijaju različite boje; uzastopni dodiri ne ponavljaju boju; dodir dugmeta u zaglavlju ne boji; dva minuta simuliranog neprekidnog crtanja ostaju ograničena (oblici, vrtlozi, talasi); bez dodira voda nastavlja tihim kapima; postavke pauziraju vodu i poništavaju zadržane prste. Zvuci kapi, širenja i poteza proveravaju se na stvarnom audio bazenu.
 - Snimci `dist/preview-fluid*.png` iz stvarnog OpenGL renderera potvrđuju da se boja kreće i razliva kroz kadrove, bez okretanja slike između tekstura.
 - Raspored na razmerama 360×640, 412×915, 800×1280 i 1080×2400, bez nejednakog skaliranja ili izlaska projektovanog ekrana iz vidljive oblasti.
+- Ceo ekran (0.5.1): na izduženim ekranima kao 1080×2412 (Nothing Phone 2, 20:9) i na širim kao 800×1280, pozadina svakog ekrana pokriva celu površinu, bez belih traka. Zaglavlje se pomera do gornje ivice (ispod useka kamere), donja dugmad do donje ivice, Piano tabla, fudbalski teren, šank i Čarobna voda koriste dodatnu visinu. Android izvoz koristi `edge_to_edge` uz imerzivni režim.
 
 ## Android paket
 
 - APK je uspešno izvezen i potpisan. Paket je preimenovan u `rs.littlechamp.family`, pa se instalira kao nova aplikacija, a ne kao ažuriranje verzija 0.1.0–0.4.0. `apksigner verify --verbose` potvrđuje v2 i v3 potpise.
-- Paket: `rs.littlechamp.family`, verzija `0.5.0` / code `6`.
+- Paket: `rs.littlechamp.family`, verzija `0.5.1` / code `7`. Instalira se kao ažuriranje preko verzije 0.5.0.
 - Minimum: Android API 24, odnosno Android 7.0. Target: API 36.
 - Arhitekture: `arm64-v8a` i `armeabi-v7a`.
 - `aapt dump permissions` ne prikazuje tražene Android dozvole. Nema INTERNET, CAMERA ili RECORD_AUDIO dozvole.

@@ -52,6 +52,7 @@ func _ready() -> void:
 		b.caption_size=21
 		b.icon_size=50
 		b.radius=26
+		pin(b,-1)
 		b.button_down.connect(func(): start_pouring(index))
 		b.button_up.connect(stop_pouring)
 		base_buttons.append(b)
@@ -65,9 +66,9 @@ func _ready() -> void:
 		b.button_down.connect(func(): begin_ingredient(kind))
 		b.button_up.connect(finish_ingredient)
 		topping_buttons.append(b)
-	button(Rect2(214,1174,226,68),"Posluži","serve",Art.BLUE,serve,Color.WHITE)
-	button(Rect2(455,1174,146,68),"Gol","ball",Color("fff1c2"),func(): navigate.emit("football"))
-	button(Rect2(616,1174,68,68),"","reset",Color("eef2f7"),reset_cup)
+	pin(button(Rect2(214,1174,226,68),"Posluži","serve",Art.BLUE,serve,Color.WHITE),1)
+	pin(button(Rect2(455,1174,146,68),"Gol","ball",Color("fff1c2"),func(): navigate.emit("football")),1)
+	pin(button(Rect2(616,1174,68,68),"","reset",Color("eef2f7"),reset_cup),1)
 	# Fixed condensation pattern on the outside of the glass (x, y, size).
 	var fx := RandomNumberGenerator.new()
 	fx.seed=2024
@@ -252,8 +253,10 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	_draw_scene()
 	draw_header()
+	band(-1)
 	Art.text(self,"IZABERI NAPITAK",Vector2(26,130),16,Art.MUTED)
 	Art.text(self,"Drži da sipaš",Vector2(26,264),18,Art.MUTED)
+	end_band()
 	# Contact shadow on the counter.
 	Art.ellipse(self,Vector2(368,1102),Vector2(236,24),Color(0.28,0.16,0.06,.14))
 	Art.ellipse(self,Vector2(362,1099),Vector2(206,15),Color(0.28,0.16,0.06,.16))
@@ -287,10 +290,12 @@ func _draw() -> void:
 		var hint := Art.pill(self,Vector2(372,1130),"Nagni telefon i popij",19,Color(1,1,1,.9),Art.INK,Vector2(22,8))
 		Art.icon(self,"tilt",Vector2(hint.position.x-2,1130),26,Art.BLUE)
 	# Compact guest dock keeps the big glass uninterrupted.
+	band(1)
 	Art.card(self,Rect2(20,1154,680,108),Color.WHITE,30)
 	Art.character(self,boy if active_guest==1 else haaland,Rect2(32,1162,62,92),0)
 	Art.text(self,"Za Halanda" if active_guest==0 else "Za tebe",Vector2(100,1192),16,Art.MUTED)
 	for i in range(2): Art.icon(self,Game.RECIPES[recipe][i],Vector2(120+i*50,1228),30)
+	end_band()
 	if dragging and not drag_kind.is_empty():
 		Art.shadow(self,Rect2(drag_point-Vector2(30,30),Vector2(60,60)),30,1.2)
 		Art.icon(self,drag_kind,drag_point,66)
@@ -299,16 +304,18 @@ func _draw() -> void:
 
 func _draw_scene() -> void:
 	# A warm café back bar with soft bokeh lights and a wooden counter.
-	Art.gradient_rect(self,Rect2(0,0,720,1280),Color("f8f3ec"),Color("efe1cf"))
+	var area := full_rect()
+	Art.gradient_rect(self,area,Color("f8f3ec"),Color("efe1cf"))
 	for i in range(8):
 		var c := Vector2(40+i*92,330+(i*137)%420)
 		Art.glow(self,c,60+(i%3)*22,Color(1,.9,.72,.32),5)
-	Art.gradient_rect(self,Rect2(0,640,720,10),Color(.55,.4,.28,.10),Color(.55,.4,.28,0))
-	Art.gradient_rect(self,Rect2(0,1046,720,234),Color("dcb790"),Color("b2835a"))
-	Art.gradient_rect(self,Rect2(0,1046,720,16),Color("f0d6b5"),Color("dcb790"))
-	for i in range(6):
+	Art.gradient_rect(self,Rect2(area.position.x,640,area.size.x,10),Color(.55,.4,.28,.10),Color(.55,.4,.28,0))
+	# The wooden counter runs to the bottom edge on tall screens.
+	Art.gradient_rect(self,Rect2(area.position.x,1046,area.size.x,area.end.y-1046),Color("dcb790"),Color("b2835a"))
+	Art.gradient_rect(self,Rect2(area.position.x,1046,area.size.x,16),Color("f0d6b5"),Color("dcb790"))
+	for i in range(ceili((area.end.y-1080)/30.0)):
 		var y := 1080.0+i*30
-		draw_line(Vector2(0,y),Vector2(720,y+sin(i)*6),Color(.35,.2,.08,.07),2,true)
+		draw_line(Vector2(area.position.x,y),Vector2(area.end.x,y+sin(i)*6),Color(.35,.2,.08,.07),2,true)
 
 func _surface_y(x: float) -> float:
 	if surface_geometry.is_empty() or fill<=.001: return FLOOR_Y
@@ -463,15 +470,16 @@ func _draw_rim() -> void:
 	draw_polyline(Art.ellipse_points(center,RIM-Vector2(12,4),0,0,PI,36),Color(1,1,1,.55),2,true)
 
 func _draw_stream() -> void:
-	var start := Vector2(132+base*228,238)
+	var top := shift(-1)
+	var start := Vector2(132+base*228,238+top)
 	var surface := Vector2(360,maxf(_surface_y(360)-4,300))
 	var color: Color=BASE_COLORS[base]
 	color.a=maxf(.75,color.a)
 	var pts := PackedVector2Array()
 	for i in range(16):
 		var t := i/15.0
-		var a := start.lerp(Vector2(360,232),t)
-		var b := Vector2(360,232).lerp(Vector2(360,320),t)
+		var a := start.lerp(Vector2(360,232+top),t)
+		var b := Vector2(360,232+top).lerp(Vector2(360,320),t)
 		pts.append(a.lerp(b,t))
 	for i in range(1,9):
 		var t := i/8.0

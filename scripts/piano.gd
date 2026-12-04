@@ -53,6 +53,7 @@ func _ready() -> void:
 	mode_buttons.append(button(Rect2(364,934,320,68),"Brzo","star",Color.WHITE,func(): set_relaxed(false)))
 	menu_buttons.append_array(mode_buttons)
 	var field := button(Rect2(170,1150,380,72),"Na teren","ball",Color("fff1c2"),func(): navigate.emit("football"))
+	pin(field,1)
 	menu_buttons.append(field)
 	completion_buttons.append(button(Rect2(96,742,528,80),"Još jednom!","reset",Art.BLUE,func(): select_song(song),Color.WHITE))
 	completion_buttons.append(button(Rect2(96,836,528,70),"Daj gol sa Halandom","ball",Color("fff1c2"),func(): navigate.emit("football")))
@@ -119,9 +120,17 @@ func select_song(choice: int) -> void:
 	completion_buttons[0].caption="Još jednom!"
 	_set_state(State.PLAYING)
 
+## The board stretches from under the pinned HUD to the bottom edge.
+func board() -> Rect2:
+	var top := BOARD.position.y+shift(-1)
+	return Rect2(BOARD.position.x,top,BOARD.size.x,BOARD.end.y+shift(1)-top)
+
+func hit_y() -> float:
+	return HIT_Y+shift(1)
+
 func tile_rect(i: int) -> Rect2:
 	var tile: Dictionary=chart[i]
-	var bottom: float=HIT_Y-(float(tile.start)-scroll)*ROW
+	var bottom: float=hit_y()-(float(tile.start)-scroll)*ROW
 	var height: float=tile.rows*ROW
 	return Rect2(tile.lane*LANE_W+5,bottom-height+5,LANE_W-10,height-10)
 
@@ -139,7 +148,7 @@ func hit_lane(lane: int, tap_y: float = -1.0) -> bool:
 	if state!=State.PLAYING or completed or failed or lane<0 or lane>3 or index>=chart.size(): return false
 	var tile: Dictionary=chart[index]
 	if lane!=int(tile.lane):
-		var y := tap_y if tap_y>=0 else HIT_Y-ROW*.5
+		var y := tap_y if tap_y>=0 else hit_y()-ROW*.5
 		fail_rect=Rect2(lane*LANE_W+5,y-ROW*.5,LANE_W-10,ROW-10)
 		lose_song()
 		return false
@@ -195,7 +204,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state!=State.PLAYING: return
 	if is_press(event):
 		var p := pointer(event)
-		if BOARD.has_point(p):
+		if board().has_point(p):
 			hit_lane(clampi(int(p.x/LANE_W),0,3),p.y)
 			get_viewport().set_input_as_handled()
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -237,11 +246,12 @@ func waiting() -> bool:
 	return state==State.PLAYING and started and not failed and not completed and index<chart.size() and is_equal_approx(scroll,float(chart[index].start))
 
 func _draw() -> void:
-	Art.gradient_rect(self,Rect2(0,0,720,1280),Color("0e1531"),Color("2b1452"))
+	var area := full_rect()
+	Art.gradient_rect(self,area,Color("0e1531"),Color("2b1452"))
 	Art.glow(self,Vector2(120,420),380,Color(Art.PURPLE,.16),8)
 	Art.glow(self,Vector2(620,1100),420,Color(Color("21c4f3"),.12),8)
 	for lane in range(1,4):
-		draw_line(Vector2(lane*LANE_W,BOARD.position.y),Vector2(lane*LANE_W,1280),Color(1,1,1,.08),2)
+		draw_line(Vector2(lane*LANE_W,board().position.y),Vector2(lane*LANE_W,area.end.y),Color(1,1,1,.08),2)
 	if state==State.MENU:
 		_draw_menu()
 		return
@@ -264,8 +274,8 @@ func _draw_tiles() -> void:
 		Art.panel(self,fail_rect,Color(Color("ff3b4f"),blink),20)
 	for i in range(maxi(0,index-8),chart.size()):
 		var r := tile_rect(i)
-		if r.end.y<BOARD.position.y-10: break
-		if r.position.y>1290: continue
+		if r.end.y<board().position.y-10: break
+		if r.position.y>hit_y()+32: continue
 		var tile: Dictionary=chart[i]
 		var color: Color=LANE_COLORS[tile.lane]
 		if hit_times[i]>=0:
@@ -292,7 +302,9 @@ func _draw_tiles() -> void:
 			Art.title(self,"KRENI",Vector2(r.position.x,r.position.y+70),30,Color.WHITE,r.size.x,HORIZONTAL_ALIGNMENT_CENTER)
 
 func _draw_hud() -> void:
-	Art.gradient_rect(self,Rect2(0,0,720,BOARD.position.y),Color("0e1531"),Color("141a3d"))
+	var area := full_rect()
+	Art.gradient_rect(self,Rect2(area.position.x,area.position.y,area.size.x,board().position.y-area.position.y),Color("0e1531"),Color("141a3d"))
+	band(-1)
 	Art.title(self,str(index),Vector2(106,96),58,Color("ffd35c"),508,HORIZONTAL_ALIGNMENT_CENTER)
 	Art.text(self,Game.SONGS[song].name,Vector2(106,130),19,Color(1,1,1,.72),508,HORIZONTAL_ALIGNMENT_CENTER)
 	Art.panel(self,Rect2(0,BOARD.position.y-6,720,8),Color(1,1,1,.1),0)
@@ -305,12 +317,13 @@ func _draw_hud() -> void:
 		Art.pill(self,Vector2(360,330),"Dodirni pločicu KRENI",24,Color(1,1,1,.14),Color.WHITE)
 	elif waiting() and fmod(clock,1.6)<1.2:
 		Art.pill(self,Vector2(360,330),"Pločica te čeka",22,Color(1,1,1,.12),Color(1,1,1,.9))
+	end_band()
 	for f in floaters:
 		var a: float=clampf(f.life*2,0,1)
 		Art.title(self,f.text,Vector2(0,f.p.y),52,Color(Art.GOLD,a),720,HORIZONTAL_ALIGNMENT_CENTER)
 
 func _draw_result() -> void:
-	draw_rect(Rect2(0,0,720,1280),Color(0.03,0.04,0.12,.55))
+	draw_rect(full_rect(),Color(0.03,0.04,0.12,.55))
 	var card := Rect2(56,330,608,690)
 	Art.shadow(self,card,40,2.0,12)
 	Art.panel(self,card,Color.WHITE,40)
@@ -328,11 +341,13 @@ func _draw_result() -> void:
 
 func _draw_menu() -> void:
 	# Ghost tiles drift behind the song list.
+	var area := full_rect()
 	for k in range(10):
 		var lane := (k*3)%4
-		var y := fmod(clock*110.0+k*173.0,1700.0)-300.0
+		var y := area.position.y-300.0+fmod(clock*110.0+k*173.0,area.size.y+420.0)
 		Art.panel(self,Rect2(lane*LANE_W+8,y,LANE_W-16,ROW-20),Color(LANE_COLORS[lane],.08),20)
 	draw_header()
+	band(-1)
 	var hero := Rect2(28,136,664,150)
 	Art.gradient_box(self,hero,Color(1,1,1,.14),Color(1,1,1,.05),30)
 	var bob := sin(clock*2)*3
@@ -340,6 +355,7 @@ func _draw_menu() -> void:
 	Art.character(self,haaland,Rect2(580,132,96,150),bob)
 	Art.title(self,"Izaberi pesmu",Vector2(140,202),32,Color.WHITE,440,HORIZONTAL_ALIGNMENT_CENTER)
 	Art.text(self,"Dodiruj pločice i sviraj pravu melodiju",Vector2(140,240),19,Color(1,1,1,.75),440,HORIZONTAL_ALIGNMENT_CENTER)
+	end_band()
 	Art.text(self,"BRZINA",Vector2(36,916),17,Color(1,1,1,.6))
 	Art.panel(self,Rect2(28,926,664,84),Color(1,1,1,.1),30)
 	var hint := "Pločica te čeka dok je ne dodirneš." if Game.piano_relaxed else "Pravi Piano Tiles: ne propusti nijednu!"

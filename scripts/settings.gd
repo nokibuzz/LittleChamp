@@ -35,7 +35,7 @@ func refresh() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_rect(Rect2(0,0,720,1280),Color(.04,.08,.16,.62))
+	draw_rect(full_rect(),Color(.04,.08,.16,.62))
 	Art.shadow(self,SHEET,40,2.2,14)
 	Art.panel(self,SHEET,Color.WHITE,40)
 	Art.title(self,"Za roditelje",Vector2(80,270),38)

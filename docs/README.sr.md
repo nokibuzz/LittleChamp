@@ -1,6 +1,6 @@
 # LittleChamp — beleške na srpskom
 
-Privatna Android igrica za Alekseja, uzrasta 3–5 godina. Verzija **0.5.0**. Aleksej iz dostavljenih fotografija igra se uz Halanda: pravi napitke, svira Piano Tiles, dodaje loptu i šutira dodirom igrača ili gola, i boji čarobnu vodu prstima. Dostupni su City dres i superherojski izgled.
+Privatna Android igrica za Alekseja, uzrasta 3–5 godina. Verzija **0.5.1**. Aleksej iz dostavljenih fotografija igra se uz Halanda: pravi napitke, svira Piano Tiles, dodaje loptu i šutira dodirom igrača ili gola, i boji čarobnu vodu prstima. Dostupni su City dres i superherojski izgled.
 
 ## Instalacija na Android
 

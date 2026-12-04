@@ -9,6 +9,14 @@ var boy: Texture2D
 var toast := ""
 var toast_time := 0.0
 var confetti: Array[Dictionary] = []
+## Every screen is designed on a 720×1280 frame. Taller or wider displays show
+## extra space around it: `bleed` is that margin on each side, in design units,
+## and safe_top/safe_bottom are the parts of it covered by camera cutouts.
+## Backgrounds fill full_rect(); headers and bottom bars move to the edges.
+var bleed := Vector2.ZERO
+var safe_top := 0.0
+var safe_bottom := 0.0
+var _pinned: Array[Array] = []
 
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -18,6 +26,44 @@ func _ready() -> void:
 func _preferences() -> void:
 	boy=Game.boy_texture()
 	queue_redraw()
+
+func set_frame(new_bleed: Vector2, top_inset: float = 0.0, bottom_inset: float = 0.0) -> void:
+	bleed=new_bleed
+	safe_top=top_inset
+	safe_bottom=bottom_inset
+	for entry in _pinned:
+		var c: Control=entry[0]
+		c.position.y=entry[1]+shift(entry[2])
+	frame_changed()
+	queue_redraw()
+
+## Override to re-layout anything that depends on the visible area.
+func frame_changed() -> void:
+	pass
+
+## The whole visible screen in design coordinates.
+func full_rect() -> Rect2:
+	return Rect2(-bleed,Vector2(720,1280)+bleed*2)
+
+## Vertical offset for content anchored at the centre (0), the top edge (-1)
+## or the bottom edge (+1); fractions spread groups evenly in between.
+## Edge content stays clear of camera cutouts and never moves inward.
+func shift(weight: float) -> float:
+	if weight<0: return weight*maxf(0.0,bleed.y-safe_top)
+	return weight*maxf(0.0,bleed.y-safe_bottom)
+
+## Keeps a control anchored like shift(weight), also after the screen resizes.
+func pin(control: Control, weight: float) -> Control:
+	_pinned.append([control,control.position.y,weight])
+	control.position.y+=shift(weight)
+	return control
+
+## Draw the following content anchored like shift(weight); end with end_band().
+func band(weight: float) -> void:
+	draw_set_transform(Vector2(0,shift(weight)))
+
+func end_band() -> void:
+	draw_set_transform(Vector2.ZERO)
 
 func button(rect: Rect2, caption: String, symbol: String, fill: Color, callback: Callable, ink: Color = Art.INK) -> GameButton:
 	var b := GameButton.new()
@@ -36,6 +82,7 @@ func header(title: String, ink: Color = Art.INK) -> void:
 	var back := button(Rect2(28,42,68,68),"","back",Color.WHITE,func(): on_back())
 	var gear := button(Rect2(624,42,68,68),"","settings",Color.WHITE,func(): settings_requested.emit())
 	for b in [back,gear]:
+		pin(b,-1)
 		b.radius=34
 		b.icon_size=30
 	set_meta("title",title)
@@ -46,7 +93,9 @@ func on_back() -> void:
 	navigate.emit("home")
 
 func draw_header() -> void:
+	band(-1)
 	Art.title(self,str(get_meta("title","")),Vector2(106,88),32,get_meta("title_ink",Art.INK),508,HORIZONTAL_ALIGNMENT_CENTER)
+	end_band()
 
 func notify(value: String, duration: float = 2.5) -> void:
 	toast=value
@@ -84,6 +133,7 @@ func draw_confetti() -> void:
 
 func draw_toast(y: float = 1120.0) -> void:
 	if toast_time<=0: return
+	y+=shift(-1) if y<640 else shift(1)
 	var appear := clampf(toast_time*4,0,1)
 	var w := clampf(Art.text_width(toast,24,true)+72,240,640)
 	var rect := Rect2(360-w*.5,y+(1-appear)*14,w,68)

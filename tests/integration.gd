@@ -155,7 +155,8 @@ func effect_playing(key: String) -> bool:
 
 func fluid_checks() -> void:
 	var water=app.current
-	check(water.sims.size()==2 and water.sims[0].size==Vector2i(360,640),"Magic water keeps dye in two GPU ping-pong buffers")
+	var expected_sim := Vector2i((water.full_rect().size*.5).round())
+	check(water.sims.size()==2 and water.sims[0].size==expected_sim and water.sims[1].size==expected_sim,"Magic water keeps dye in two half-resolution GPU ping-pong buffers")
 	for key in ["fluid_drop","fluid_spread","fluid_swish"]:
 		var clip: AudioStream=load("res://assets/audio/sfx/%s.wav" % key)
 		check(clip!=null and clip.get_length()>.3,"Magic water sound loads: "+key)
@@ -531,3 +532,31 @@ func run() -> void:
 		app._layout()
 		check(is_equal_approx(app.stage.scale.x,app.stage.scale.y),"Uniform layout at "+str(dims))
 		check(app.stage.position.x>=-.01 and app.stage.position.y>=-.01,"No clipping at "+str(dims))
+	# Tall phones (e.g. 1080×2412, 20:9) are filled edge to edge: no letterbox.
+	for dims in [Vector2(1080,2412),Vector2(800,1280)]:
+		app.size=dims
+		app._layout()
+		for screen_name in ["home","bar","piano","football","fluid"]:
+			app.open_screen(screen_name)
+			await get_tree().process_frame
+			var view: GameScreen=app.current
+			var shown: Rect2=app.stage.get_transform()*view.full_rect()
+			check(shown.position.distance_to(Vector2.ZERO)<1 and shown.size.distance_to(dims)<1,"%s background covers the whole %s screen" % [screen_name,str(dims)])
+			var area := Rect2(Vector2.ZERO,dims).grow(1)
+			var lowest := 0.0
+			var highest: float=dims.y
+			for b in view.buttons:
+				if not b.visible: continue
+				var r: Rect2=app.stage.get_transform()*Rect2(b.position,b.size)
+				check(area.encloses(r),"%s control stays on the %s screen" % [screen_name,str(dims)])
+				highest=minf(highest,r.position.y)
+				lowest=maxf(lowest,r.end.y)
+			if dims.y/dims.x>1280.0/720.0+.01:
+				check(highest<dims.y*.06,"%s top controls move up to the edge on %s" % [screen_name,str(dims)])
+				if screen_name!="fluid": check(lowest>dims.y*.9,"%s bottom controls move down to the edge on %s" % [screen_name,str(dims)])
+			if screen_name=="fluid":
+				var water: Rect2=app.stage.get_transform()*Rect2(view.display.position,view.display.size)
+				check(water.size.distance_to(dims)<1,"Magic water fills the whole %s screen" % str(dims))
+				check(view.sims[0].size.y>640 or dims.y/dims.x<=1280.0/720.0,"Magic water simulates the extra screen height")
+	app.size=get_viewport().get_visible_rect().size
+	app._layout()

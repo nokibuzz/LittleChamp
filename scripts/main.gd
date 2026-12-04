@@ -15,10 +15,34 @@ func _ready() -> void:
 	_layout()
 	open_screen("home")
 
+## The 720×1280 design frame is scaled to fit and centred; screens then fill
+## the remaining margin (bleed) themselves, so nothing is letterboxed.
 func _layout() -> void:
 	var factor := minf(size.x/720.0,size.y/1280.0)
 	stage.scale=Vector2.ONE*factor
 	stage.position=(size-Vector2(720,1280)*factor)/2
+	for screen in [current,modal]:
+		if screen: _apply_frame(screen,true)
+
+func _apply_frame(screen: GameScreen, live: bool) -> void:
+	var factor := stage.scale.y
+	var bleed := stage.position/factor
+	var insets := _cutout_insets()/factor
+	if live: screen.set_frame(bleed,insets.x,insets.y)
+	else:
+		screen.bleed=bleed
+		screen.safe_top=insets.x
+		screen.safe_bottom=insets.y
+
+## Camera cutout / rounded-corner insets (top, bottom) in viewport units.
+func _cutout_insets() -> Vector2:
+	if not OS.has_feature("mobile"): return Vector2.ZERO
+	var window := DisplayServer.window_get_size()
+	if window.y<=0: return Vector2.ZERO
+	var safe := DisplayServer.get_display_safe_area()
+	var screen := DisplayServer.screen_get_size()
+	var to_view := size.y/float(window.y)
+	return Vector2(maxf(0,safe.position.y),maxf(0,screen.y-safe.end.y))*to_view
 
 func open_screen(destination: String) -> void:
 	Sound.stop_activity()
@@ -33,6 +57,7 @@ func open_screen(destination: String) -> void:
 		"fluid": current=preload("res://scripts/fluid.gd").new()
 		_: current=preload("res://scripts/home.gd").new()
 	current.size=Vector2(720,1280)
+	_apply_frame(current,false)
 	current.navigate.connect(_navigate)
 	current.settings_requested.connect(open_settings)
 	stage.add_child(current)
@@ -50,6 +75,7 @@ func open_settings() -> void:
 	current.process_mode=Node.PROCESS_MODE_DISABLED
 	modal=preload("res://scripts/settings.gd").new()
 	modal.size=Vector2(720,1280)
+	_apply_frame(modal,false)
 	modal.navigate.connect(func(_dest): close_settings())
 	stage.add_child(modal)
 

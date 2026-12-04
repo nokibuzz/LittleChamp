@@ -30,6 +30,7 @@ func _ready() -> void:
 	super._ready()
 	header("Naša mala utakmica")
 	return_button=button(Rect2(170,1192,380,66),"Nazad na igru","back",Color.WHITE,func(): navigate.emit("return"))
+	pin(return_button,1)
 	reset_match()
 	Sound.say("pass")
 
@@ -52,15 +53,26 @@ func reset_match() -> void:
 
 func handle_tap(point: Vector2) -> void:
 	if phase==Phase.RESULT:
-		if result_elapsed>=.8 and FIELD_TOUCH.has_point(point): reset_match()
+		if result_elapsed>=.8 and field_touch().has_point(point): reset_match()
 		return
 	if phase!=Phase.READY: return
 	if HAALAND_TOUCH.has_point(point):
 		pass_to_haaland()
 	elif GOAL_TOUCH.has_point(point):
 		shoot("boy",point)
-	elif FIELD_TOUCH.has_point(point):
+	elif field_touch().has_point(point):
 		hint_pulse=1
+
+## On tall screens the sky grows upward and the grass reaches the bottom bar.
+func field_touch() -> Rect2:
+	var top := minf(FIELD_TOUCH.position.y,sky_top())
+	return Rect2(FIELD_TOUCH.position.x,top,FIELD_TOUCH.size.x,grass_bottom()-top)
+
+func sky_top() -> float:
+	return minf(250.0,252.0+shift(-1))
+
+func grass_bottom() -> float:
+	return FIELD_TOUCH.end.y+shift(1)
 
 func pass_to_haaland() -> void:
 	if phase!=Phase.READY: return
@@ -144,8 +156,9 @@ func _process(delta: float) -> void:
 	if phase==Phase.RESULT: result_elapsed+=delta
 
 func _draw() -> void:
-	Art.background(self,Color("eaf6ef"),Color("f3f8ec"))
+	Art.background(self,Color("eaf6ef"),Color("f3f8ec"),full_rect())
 	draw_header()
+	band(-1)
 	Art.card(self,Rect2(32,137,656,103),Color.WHITE,27)
 	var prompt := "Dodirni Halanda ili gol"
 	var sub := "Dodaj loptu ili šutni!"
@@ -164,10 +177,13 @@ func _draw() -> void:
 			sub="Dodirni teren i probaj ponovo."
 	Art.title(self,prompt,Vector2(48,180),29,Art.INK,624,HORIZONTAL_ALIGNMENT_CENTER)
 	Art.text(self,sub,Vector2(48,216),21,Art.MUTED,624,HORIZONTAL_ALIGNMENT_CENTER)
+	end_band()
+	if sky_top()<250: Art.panel(self,Rect2(24,sky_top(),672,300-sky_top()),Color("8fd3f4"),32)
 	Art.stadium(self,Rect2(24,250,672,229),clock)
-	Art.gradient_box(self,Rect2(24,424,672,748),Color("7cc48f"),Color("4fa86c"),28)
-	for i in range(8):
-		if i%2==0: draw_rect(Rect2(30,438+i*89,660,89),Color(1,1,1,.06))
+	var grass := grass_bottom()
+	Art.gradient_box(self,Rect2(24,424,672,grass-424),Color("7cc48f"),Color("4fa86c"),28)
+	for i in range(0,floori((grass-452)/89.0),2):
+		draw_rect(Rect2(30,438+i*89,660,89),Color(1,1,1,.06))
 	Art.line(self,[Vector2(58,1145),Vector2(111,461),Vector2(609,461),Vector2(662,1145),Vector2(58,1145)],Color(1,1,1,.7),3)
 	Art.line(self,[Vector2(82,791),Vector2(638,791)],Color(1,1,1,.55),3)
 	draw_arc(Vector2(360,791),89,0,TAU,48,Color(1,1,1,.6),3,true)

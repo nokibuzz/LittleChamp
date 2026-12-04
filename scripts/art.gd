@@ -242,8 +242,8 @@ static func icon(c: CanvasItem, kind: String, p: Vector2, s: float = 32, color: 
 			for v in [Vector2(-.5,.2),Vector2(.5,.2),Vector2(0,-.3)]: c.draw_circle(p+v*r,r*.48,Color("fffaf1"))
 			c.draw_arc(p,r*.9,.1,PI-.1,20,Color("c7d5d5"),2,true)
 
-static func background(c: CanvasItem, top: Color = Color("eef4ff"), bottom: Color = Color("f8f4ff")) -> void:
-	gradient_rect(c,Rect2(0,0,720,1280),top,bottom)
+static func background(c: CanvasItem, top: Color = Color("eef4ff"), bottom: Color = Color("f8f4ff"), rect: Rect2 = Rect2(0,0,720,1280)) -> void:
+	gradient_rect(c,rect,top,bottom)
 	# Two very soft color blobs give depth without visual noise.
 	glow(c,Vector2(80,180),320,Color(AQUA,.10),8)
 	glow(c,Vector2(690,1060),360,Color(PURPLE,.08),8)
