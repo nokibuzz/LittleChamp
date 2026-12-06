@@ -1,10 +1,10 @@
-# Provera verzije 0.5.1 za Alekseja
+# Provera verzije 0.6.0 za Alekseja
 
-Verzija: **0.5.1**. Godot **4.7.2 stable**, Compatibility renderer. APK je privatna test verzija sa debug potpisom.
+Verzija: **0.6.0**. Godot **4.7.2 stable**, Compatibility renderer. APK je privatna test verzija sa debug potpisom.
 
 ## Automatizovano
 
-Integraciona scena ima 390 provera nad stvarnim ekranima. Prošla je i u headless režimu i u macOS prozoru sa stvarnim OpenGL rendererom, bez padova testova.
+Integraciona scena ima 588 provera nad stvarnim ekranima. Prošla je i u headless režimu i u macOS prozoru sa stvarnim OpenGL rendererom, bez padova testova.
 
 Obuhvaćeno:
 
@@ -36,7 +36,7 @@ Obuhvaćeno:
 ## Android paket
 
 - APK je uspešno izvezen i potpisan. Paket je preimenovan u `rs.littlechamp.family`, pa se instalira kao nova aplikacija, a ne kao ažuriranje verzija 0.1.0–0.4.0. `apksigner verify --verbose` potvrđuje v2 i v3 potpise.
-- Paket: `rs.littlechamp.family`, verzija `0.5.1` / code `7`. Instalira se kao ažuriranje preko verzije 0.5.0.
+- Paket: `rs.littlechamp.family`, verzija `0.6.0` / code `8`. Instalira se kao ažuriranje preko verzije 0.5.1.
 - Minimum: Android API 24, odnosno Android 7.0. Target: API 36.
 - Arhitekture: `arm64-v8a` i `armeabi-v7a`.
 - `aapt dump permissions` ne prikazuje tražene Android dozvole. Nema INTERNET, CAMERA ili RECORD_AUDIO dozvole.
@@ -65,3 +65,5 @@ Prva ručna proba:
 iPhone izdanje i veća fudbalska utakmica nisu deo ove isporuke.
 
 Podrazumevana verovatnoća gola je 75% za oba igrača. To je jednostavan nasumični casual model, bez takmičarskog rangiranja ili stvarnog modela fudbalske preciznosti. Fizički touch i audio-utisak nove verzije ostaju za probu na telefonu korisnika.
+
+- Put do Halanda (0.6.0): svih 50 nivoa ima sačuvano rešenje koje pronalazi `tools/path_levels.py` (prostorno-vremenska pretraga), a integracioni test ga ponovo pušta kroz `PathSim` i proverava da svi stižu kući bez sudara. Test crta linije pravim dodirima, proverava da ograda zaustavlja liniju, da istovremeni susret na raskrsnici izaziva sudar i ponovni početak, i da pređen nivo otključava sledeći i čuva napredak.

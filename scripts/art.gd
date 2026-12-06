@@ -201,6 +201,27 @@ static func icon(c: CanvasItem, kind: String, p: Vector2, s: float = 32, color: 
 			var pts := PackedVector2Array()
 			for i in range(10): pts.append(p+Vector2.from_angle(-PI/2+i*PI/5)*r*(1 if i%2==0 else .46))
 			c.draw_colored_polygon(pts,color)
+		"path":
+			# A dotted, winding line from a start dot to a little house.
+			var prev := Vector2.ZERO
+			for i in range(15):
+				var t := i/14.0
+				var q := p+Vector2(lerpf(-r*.72,r*.42,t)+sin(t*PI*2.0)*r*.32,lerpf(r*.72,-r*.2,t))
+				if i%2==1: c.draw_line(prev,q,color,maxf(3,r*.13),true)
+				prev=q
+			c.draw_circle(p+Vector2(-r*.72,r*.72),r*.16,color)
+			c.draw_colored_polygon(PackedVector2Array([p+Vector2(r*.18,-r*.42),p+Vector2(r*.6,-r*.86),p+Vector2(r*1.02,-r*.42)]),color)
+			panel(c,Rect2(p+Vector2(r*.3,-r*.46),Vector2(r*.6,r*.48)),color,r*.06)
+		"lock":
+			c.draw_arc(p+Vector2(0,-r*.2),r*.36,PI,TAU,14,color,maxf(3,r*.16),true)
+			c.draw_line(p+Vector2(-r*.36,-r*.2),p+Vector2(-r*.36,r*.05),color,maxf(3,r*.16),true)
+			c.draw_line(p+Vector2(r*.36,-r*.2),p+Vector2(r*.36,r*.05),color,maxf(3,r*.16),true)
+			panel(c,Rect2(p+Vector2(-r*.6,-r*.05),Vector2(r*1.2,r*.85)),color,r*.16)
+		"bulb":
+			c.draw_circle(p+Vector2(0,-r*.2),r*.55,color)
+			panel(c,Rect2(p+Vector2(-r*.3,r*.3),Vector2(r*.6,r*.22)),color,r*.06)
+			panel(c,Rect2(p+Vector2(-r*.22,r*.58),Vector2(r*.44,r*.2)),color,r*.08)
+			c.draw_arc(p+Vector2(0,-r*.2),r*.3,PI*1.1,PI*1.55,8,Color(1,1,1,.7),maxf(2,r*.1),true)
 		"check": line(c,[p+Vector2(-r*.65,0),p+Vector2(-r*.1,r*.5),p+Vector2(r*.7,-r*.5)],color,5)
 		"play": c.draw_colored_polygon(PackedVector2Array([p+Vector2(-r*.35,-r*.65),p+Vector2(r*.65,0),p+Vector2(-r*.35,r*.65)]),color)
 		"reset":

@@ -87,3 +87,14 @@ Nema novih slika. Voda, boje, oblici, talasi i ikonica spirale crtaju se kodom i
 - `assets/audio/sfx/fluid_spread.wav`: meko širenje boje, filtrirani šum, tihi zvončići i nekoliko mehurića.
 - `assets/audio/sfx/fluid_swish.wav`: kratak šum vode tokom poteza prstom.
 
+
+## Dodatak u verziji 0.6.0: Put do Halanda
+
+Nema novih generisanih slika. Teren, ograde, jezerca, pčelice, vetrenjače, autići, gol, kuca i kućica crtaju se kodom kroz Godot. Aleksej, Haland i slika zagrljaja su postojeći likovi iz `assets/characters/private/`. Princip igre (crtanje puta do kuće) pripada žanru; nivoi i grafika su originalni.
+
+Sedam novih srpskih klipova napravljeno je istim `edge-tts` postupkom i normalizacijom kao ranije, bez imena deteta u tekstu:
+
+- narator: `path_intro` („Нацртај пут до Халанда!“), `path_retry` („Пробај поново!“);
+- dečak (uloga `child`), posle pređenog nivoa, redom: `path_win_level` („Јеее, прешао сам ниво!“), `path_win_yupi` („Јупииии!“), `path_win_to` („Тооо!“), `path_win_bravo` („Браво, Халанде!“), `path_win_abela` („А бела кос!“).
+
+Nivoi su u `assets/levels/path.json` (uključen u Android izvoz), a pravi ih `tools/path_levels.py`.

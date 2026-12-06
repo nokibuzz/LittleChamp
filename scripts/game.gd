@@ -31,6 +31,8 @@ const SONGS := [
 var _charts: Dictionary = {}
 var piano_relaxed := true
 var piano_best: Dictionary = {}
+## "Put do Halanda": how many levels are finished (the next one is unlocked).
+var path_progress := 0
 
 func _ready() -> void:
 	rng.randomize()
@@ -50,12 +52,14 @@ func _ready() -> void:
 		music = cfg.get_value("preferences", "music", true)
 		piano_relaxed = cfg.get_value("preferences", "piano_relaxed", true)
 		piano_best = cfg.get_value("piano", "best", {})
+		path_progress = cfg.get_value("path", "progress", 0)
 
 func save_preferences() -> void:
 	var cfg := ConfigFile.new()
 	for key in ["superhero", "effects", "voice", "music", "piano_relaxed"]:
 		cfg.set_value("preferences", key, get(key))
 	cfg.set_value("piano", "best", piano_best)
+	cfg.set_value("path", "progress", path_progress)
 	cfg.save(PREFS)
 	preferences_changed.emit()
 

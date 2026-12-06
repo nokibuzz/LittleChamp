@@ -151,5 +151,68 @@
     "pitch": "+30Hz",
     "sha256": "27483be7ab64bdecad1d60fb8b150f93f20075bafdd22ee7a669d55cfaea6df4",
     "processing": "trim-loudness-v1"
+  },
+  "path_retry": {
+    "text": "Пробај поново!",
+    "role": "narrator",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "b755acb31189b8a9baae946ed43a2a37d5dcf6f9445245f5c72fa64b1e2dbefb",
+    "processing": "trim-loudness-v1"
+  },
+  "path_intro": {
+    "text": "Нацртај пут до Халанда!",
+    "role": "narrator",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "sha256": "998578ba861dc8c33257ca004a78813616d56dff269cbec44d6ee880f1ae1467",
+    "processing": "trim-loudness-v1"
+  },
+  "path_win_level": {
+    "text": "Јеее, прешао сам ниво!",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "550bfd59c9a1198fbf154c3a62dd331156fe81289d4934ecb7896bfb6e0ccaf3",
+    "processing": "trim-loudness-v1"
+  },
+  "path_win_yupi": {
+    "text": "Јупииии!",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "e162f4d7d5242fd63666ce38da6def7edffaf58f2bf817830a362c57dae7371e",
+    "processing": "trim-loudness-v1"
+  },
+  "path_win_to": {
+    "text": "Тооо!",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "101b49c16b8c46b7d933428e4c2da8810c2c8a58262d287505263dc1059163e6",
+    "processing": "trim-loudness-v1"
+  },
+  "path_win_bravo": {
+    "text": "Браво, Халанде!",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "560a8d69c75ec343e43b6d1d83687e90e152362deec38f28581c4584f9ec509f",
+    "processing": "trim-loudness-v1"
+  },
+  "path_win_abela": {
+    "text": "А бела кос!",
+    "role": "child",
+    "voice": "sr-RS-SophieNeural",
+    "rate": "+8%",
+    "pitch": "+30Hz",
+    "sha256": "9a5a7383025e4bf269fe2430607377012dd0480e68829032c5eea9fc93c3f875",
+    "processing": "trim-loudness-v1"
   }
 }

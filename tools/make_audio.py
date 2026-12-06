@@ -227,6 +227,14 @@ VOICES = {
     "return_pass": (f"Враћам ти лопту, {NAME}.", "footballer"),
     "shoot": (f"Шутни, {NAME}!", "footballer"),
     "goal": (f"Браво, {NAME}!", "footballer"),
+    # Put do Halanda: instructions, a bump, and Aleksej's lines after a level.
+    "path_intro": ("Нацртај пут до Халанда!", "narrator"),
+    "path_retry": ("Пробај поново!", "narrator"),
+    "path_win_level": ("Јеее, прешао сам ниво!", "child"),
+    "path_win_yupi": ("Јупииии!", "child"),
+    "path_win_to": ("Тооо!", "child"),
+    "path_win_bravo": ("Браво, Халанде!", "child"),
+    "path_win_abela": ("А бела кос!", "child"),
 }
 CAST = {
     "narrator": {"voice": "sr-RS-SophieNeural", "rate": "+0%", "pitch": "+0Hz"},

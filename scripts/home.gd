@@ -1,7 +1,17 @@
 extends GameScreen
 var outfit_buttons: Array[GameButton] = []
 var hug: Texture2D=preload("res://assets/characters/private/haaland-aleksej-hug.png")
-const HERO := Rect2(28,182,664,420)
+const HERO := Rect2(28,182,664,384)
+const CARDS_TOP := 642
+const CARD_HEIGHT := 86.0
+const CARD_STEP := 93
+const ACTIVITIES := [
+	["Boba bar","Sipaj, mešaj i popij!","cup",Color("27b4d6"),"bar"],
+	["Piano Tiles","Prave pesme na klaviru","piano",Color("7b5cff"),"piano"],
+	["Na teren","Dodaj Halandu i daj gol","ball",Color("2fae6b"),"football"],
+	["Čarobna voda","Dodirni i oboji vodu","swirl",Color("ff5fa2"),"fluid"],
+	["Put do Halanda","Nacrtaj put i stigni kući","path",Color("ff8a1f"),"path"],
+]
 ## Four groups spread evenly on tall screens: title, hero, activities, outfits.
 const HERO_BAND := -1.0/3.0
 const CARDS_BAND := 1.0/3.0
@@ -12,13 +22,12 @@ func _ready() -> void:
 	gear.radius=34
 	pin(gear,-1)
 	gear.icon_size=30
-	# Four activity cards share the space between the hero and the outfit row.
-	_activity(Rect2(28,680,664,94),"Boba bar","Sipaj, mešaj i popij!","cup",Color("27b4d6"),"bar")
-	_activity(Rect2(28,782,664,94),"Piano Tiles","Prave pesme na klaviru","piano",Art.PURPLE,"piano")
-	_activity(Rect2(28,884,664,94),"Na teren","Dodaj Halandu i daj gol","ball",Color("2fae6b"),"football")
-	_activity(Rect2(28,986,664,94),"Čarobna voda","Dodirni i oboji vodu","swirl",Color("ff5fa2"),"fluid")
-	outfit_buttons.append(_outfit_button(Rect2(36,1132,320,68),"Moj dres","shirt",false))
-	outfit_buttons.append(_outfit_button(Rect2(364,1132,320,68),"Superheroj","web",true))
+	# Five activity cards share the space between the hero and the outfit row.
+	for i in range(ACTIVITIES.size()):
+		var a: Array=ACTIVITIES[i]
+		_activity(Rect2(28,CARDS_TOP+i*CARD_STEP,664,CARD_HEIGHT),a[0],a[1],a[2],a[3],a[4])
+	outfit_buttons.append(_outfit_button(Rect2(36,1142,320,68),"Moj dres","shirt",false))
+	outfit_buttons.append(_outfit_button(Rect2(364,1142,320,68),"Superheroj","web",true))
 	_outfit_visual()
 	Sound.say("happy")
 
@@ -73,20 +82,20 @@ func _draw() -> void:
 	Art.shadow(self,HERO,36,1.6,10)
 	Art.stadium(self,HERO,clock)
 	var bob := sin(clock*1.5)*3
-	draw_texture_rect_region(hug,Rect2(HERO.position.x+12,HERO.end.y-404+bob,640,404),Rect2(0,0,1024,650))
+	draw_texture_rect_region(hug,Rect2(HERO.position.x+12,HERO.end.y-HERO.size.y+16+bob,640,HERO.size.y-16),Rect2(0,0,1024,(HERO.size.y-16)*1.6))
 	Art.panel(self,HERO,Color.TRANSPARENT,36,Color(1,1,1,.7),3)
 	# Speech bubble with a tail pointing at the boy.
-	var bubble := Rect2(170,560,380,64)
+	var bubble := Rect2(170,HERO.end.y-42,380,64)
 	Art.shadow(self,bubble,32,1.2)
-	draw_colored_polygon(PackedVector2Array([Vector2(452,566),Vector2(492,566),Vector2(486,540)]),Color.WHITE)
+	draw_colored_polygon(PackedVector2Array([Vector2(452,bubble.position.y+6),Vector2(492,bubble.position.y+6),Vector2(486,bubble.position.y-20)]),Color.WHITE)
 	Art.panel(self,bubble,Color.WHITE,32)
 	Art.title(self,"Jeee! Ja sam srećan.",Vector2(bubble.position.x,bubble.position.y+42),26,Art.INK,bubble.size.x,HORIZONTAL_ALIGNMENT_CENTER)
 	band(CARDS_BAND)
-	Art.title(self,"Šta igramo danas?",Vector2(32,662),27,Art.INK)
+	Art.title(self,"Šta igramo danas?",Vector2(32,628),27,Art.INK)
 	band(1)
-	Art.text(self,"IZABERI SVOJ IZGLED",Vector2(36,1114),17,Art.MUTED)
-	Art.panel(self,Rect2(28,1124,664,84),Color(Art.INK,.06),30)
-	Art.text(self,"Bez reklama. Samo igra.",Vector2(60,1252),18,Art.MUTED,600,HORIZONTAL_ALIGNMENT_CENTER)
+	Art.text(self,"IZABERI SVOJ IZGLED",Vector2(36,1124),17,Art.MUTED)
+	Art.panel(self,Rect2(28,1134,664,84),Color(Art.INK,.06),30)
+	Art.text(self,"Bez reklama. Samo igra.",Vector2(60,1256),18,Art.MUTED,600,HORIZONTAL_ALIGNMENT_CENTER)
 	end_band()
 	draw_confetti()
 

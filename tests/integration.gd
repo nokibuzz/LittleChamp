@@ -14,7 +14,7 @@ func check(condition: bool, message: String) -> void:
 
 func _ready() -> void:
 	capture="--capture" in OS.get_cmdline_user_args()
-	old_preferences=[Game.superhero,Game.effects,Game.voice,Game.music,Game.piano_relaxed,Game.piano_best.duplicate()]
+	old_preferences=[Game.superhero,Game.effects,Game.voice,Game.music,Game.piano_relaxed,Game.piano_best.duplicate(),Game.path_progress]
 	Game.superhero=false
 	Game.effects=false
 	Game.voice=false
@@ -33,6 +33,7 @@ func _ready() -> void:
 	Game.music=old_preferences[3]
 	Game.piano_relaxed=old_preferences[4]
 	Game.piano_best=old_preferences[5]
+	Game.path_progress=old_preferences[6]
 	Game.save_preferences()
 	Sound.sync()
 	Sound.shutdown()
@@ -153,6 +154,118 @@ func lift_touch(index: int, p: Vector2) -> void:
 func effect_playing(key: String) -> bool:
 	return Sound.effects_pool.any(func(p): return p.playing and p.stream and p.stream.resource_path.ends_with(key+".wav"))
 
+func drag_path(points: Array, lift: bool = true) -> void:
+	await press_touch(0,points[0])
+	for i in range(1,points.size()):
+		var a: Vector2=points[i-1]
+		var b: Vector2=points[i]
+		var steps := maxi(1,ceili(a.distance_to(b)/30.0))
+		for k in range(1,steps+1): await drag_to(0,a.lerp(b,float(k)/steps))
+	if lift: await lift_touch(0,points[points.size()-1])
+
+func wait_until(view: Control, phase: int, seconds: float) -> bool:
+	var deadline := Time.get_ticks_msec()+int(seconds*1000)
+	while Time.get_ticks_msec()<deadline:
+		if view.phase==phase: return true
+		await get_tree().create_timer(.03).timeout
+	return false
+
+func button_center(b: GameButton) -> Vector2:
+	return b.position+b.size*.5
+
+func path_checks() -> void:
+	var levels := PathSim.levels()
+	check(levels.size()>=30,"Put do Halanda has at least 30 levels (%d)" % levels.size())
+	var solved := 0
+	var kinds := {}
+	var features := {}
+	for i in range(levels.size()):
+		var lvl: Dictionary=levels[i]
+		var ok: bool=lvl.solution.size()==lvl.pairs.size()
+		for k in range(lvl.solution.size()): ok=ok and PathSim.path_valid(lvl,k,lvl.solution[k])
+		ok=ok and PathSim.run_to_end(lvl,lvl.solution).finished()
+		if ok: solved+=1
+		else: push_error("Level %d: stored solution does not get everyone home" % (i+1))
+		for pair in lvl.pairs: kinds[pair.kind]=true
+		for key in ["walls","ponds","bees","spinners","cars"]:
+			if not lvl[key].is_empty(): features[key]=true
+	check(solved==levels.size(),"Every level is proven solvable by its stored solution (%d/%d)" % [solved,levels.size()])
+	check(kinds.size()==3 and features.size()==5,"Levels use three walkers, walls, ponds, bees, spinners and cars")
+	check(levels[0].pairs.size()==1 and levels[levels.size()-1].pairs.size()==3,"Levels grow from one walker to three")
+	var swap: Dictionary=levels[11]
+	var straight: Array = []
+	for pair in swap.pairs: straight.append(PackedVector2Array([pair.from,pair.to]))
+	var bump := PathSim.run_to_end(swap,straight)
+	check(bump.crashed and bump.crash_pair==[0,1],"Two walkers reaching a crossing together bump into each other")
+	var bee_level: Dictionary=levels[6]
+	var through := PackedVector2Array([bee_level.pairs[0].from,bee_level.pairs[0].to])
+	var stung := PathSim.run_to_end(bee_level,[through])
+	check(stung.crashed and stung.crash_pair==[0,-1],"A moving bee stops a walker that meets it")
+
+	var view=app.current
+	Game.path_progress=0
+	view.show_select()
+	check(view.phase==view.Phase.SELECT and view.level_buttons[0].visible,"Put do Halanda opens on the level list")
+	check(not view.level_buttons[0].disabled and view.level_buttons[1].disabled,"Only the first level is open at the start")
+	await touch(button_center(view.level_buttons[1]))
+	check(view.phase==view.Phase.SELECT,"A locked level cannot be opened")
+	await touch(button_center(view.level_buttons[0]))
+	check(view.phase==view.Phase.DRAW and view.level_index==0,"Touching level 1 opens it")
+	check(view.play_buttons.all(func(b): return b.visible) and not view.level_buttons[0].visible,"Playing shows Obriši and Pomoć instead of the level list")
+	var lvl: Dictionary=view.level
+	var from: Vector2=lvl.pairs[0].from
+	var to: Vector2=lvl.pairs[0].to
+	await drag_path([from,from+Vector2(0,-220)])
+	check(view.lines[0].is_empty() and not view.complete[0],"A line that stops before Haland disappears")
+	await touch(Vector2(600,700))
+	check(view.drawing==-1 and view.lines[0].is_empty(),"Touching empty grass does not start a line")
+	view.show_hint()
+	check(view.hint_time>0,"Pomoć shows the way")
+	await screenshot("path-level1")
+	await drag_path([from,to])
+	check(view.complete[0] and PathSim.path_valid(lvl,0,view.lines[0]),"Dragging from Aleksej to Haland draws a finished line")
+	check(await wait_until(view,view.Phase.RUN,2.0),"Aleksej starts walking when every line is drawn")
+	check(await wait_until(view,view.Phase.CHEER,6.0),"Aleksej reaches Haland")
+	check(Game.path_progress==1,"Finishing level 1 unlocks level 2")
+	var cfg := ConfigFile.new()
+	check(cfg.load(Game.PREFS)==OK and cfg.get_value("path","progress",0)==1,"Level progress is saved on the device")
+	check(await wait_until(view,view.Phase.WIN,3.0),"The hug screen follows the arrival")
+	check(view.win_buttons.all(func(b): return b.visible) and view.win_line==0,"Win screen offers Dalje, Nivoi and Ponovo with Aleksej's line")
+	await screenshot("path-win")
+	await touch(button_center(view.win_buttons[0]))
+	check(view.phase==view.Phase.DRAW and view.level_index==1,"Dalje opens the next level")
+	# Walls stop a line where it touches them.
+	Game.path_progress=2
+	view.open_level(2)
+	lvl=view.level
+	from=lvl.pairs[0].from
+	to=lvl.pairs[0].to
+	await drag_path([from,to],false)
+	var line: PackedVector2Array=view.lines[0]
+	var clear := line.size()>1
+	for k in range(1,line.size()): clear=clear and PathSim.segment_clear(lvl,line[k-1],line[k])
+	check(clear and not view.complete[0] and line[line.size()-1].y>lvl.walls[0].end.y,"A wall stops the line in front of it")
+	await lift_touch(0,to)
+	check(view.lines[0].is_empty(),"Lifting the finger removes the stopped line")
+	await drag_path(Array(lvl.solution[0]))
+	check(view.complete[0],"Going around the wall reaches Haland")
+	# Lines that meet at the same time bump and the level restarts.
+	Game.path_progress=11
+	view.open_level(11)
+	lvl=view.level
+	await drag_path([lvl.pairs[0].from,lvl.pairs[0].to])
+	check(view.complete[0] and view.phase==view.Phase.DRAW,"One finished line waits for the others")
+	await drag_path([lvl.pairs[1].from,lvl.pairs[1].to])
+	check(view.complete[1],"The ball's line reaches the goal")
+	check(await wait_until(view,view.Phase.CRASH,6.0),"Crossing lines at the same moment end in a bump")
+	await screenshot("path-crash")
+	check(await wait_until(view,view.Phase.DRAW,3.0) and view.lines.all(func(l): return l.is_empty()),"After a bump the level starts again with empty lines")
+	view.on_back()
+	check(view.phase==view.Phase.SELECT,"Back from a level returns to the level list")
+	view.on_back()
+	await get_tree().process_frame
+	check(app.current_name=="home","Back from the level list returns home")
+
 func fluid_checks() -> void:
 	var water=app.current
 	var expected_sim := Vector2i((water.full_rect().size*.5).round())
@@ -240,24 +353,32 @@ func run() -> void:
 	for key in ["happy","offer_drink","request_ball","lose_meme","lose_corner","bar","cola","thanks","bravo","piano","pass","return_pass","shoot","goal"]:
 		var clip: AudioStream=load("res://assets/audio/voice/%s.mp3" % key)
 		check(clip!=null and clip.get_length()>.4,"Local voice clip loads: "+key)
+	for key in ["path_intro","path_retry","path_win_level","path_win_yupi","path_win_to","path_win_bravo","path_win_abela"]:
+		var clip: AudioStream=load("res://assets/audio/voice/%s.mp3" % key)
+		check(clip!=null and clip.get_length()>.3,"Local voice clip loads: "+key)
 	await screenshot("home")
-	await click(Vector2(500,1140))
+	await click(Vector2(500,1176))
 	check(Game.superhero,"Superhero outfit selects through real button input")
 	check(app.current.boy.resource_path.ends_with("boy-hero.png"),"Outfit changes actual character texture")
 	await screenshot("superhero")
-	await click(Vector2(180,1140))
+	await click(Vector2(180,1176))
 	check(not Game.superhero,"Football outfit selects through button input")
-	await touch(Vector2(500,1140))
+	await touch(Vector2(500,1176))
 	check(Game.superhero,"Touchscreen selects superhero outfit")
-	await touch(Vector2(180,1140))
+	await touch(Vector2(180,1176))
 	check(not Game.superhero,"Touchscreen selects football outfit")
-	check(app.current.buttons.filter(func(b): return b.style=="card").size()==4,"Home offers bar, piano, football and magic water cards")
-	await touch(Vector2(330,1033))
+	check(app.current.buttons.filter(func(b): return b.style=="card").size()==5,"Home offers bar, piano, football, magic water and path cards")
+	await touch(Vector2(330,1057))
+	check(app.current_name=="path","Home card opens Put do Halanda through touch")
+	await path_checks()
+	app.open_screen("home")
+	await get_tree().process_frame
+	await touch(Vector2(330,964))
 	check(app.current_name=="fluid","Home card opens the magic water through touch")
 	await fluid_checks()
 	app.open_screen("home")
 	await get_tree().process_frame
-	await click(Vector2(330,727))
+	await click(Vector2(330,685))
 	check(app.current_name=="bar","Home card opens bar through input dispatch")
 	if app.current_name!="bar": return
 	var bar=app.current
@@ -536,7 +657,7 @@ func run() -> void:
 	for dims in [Vector2(1080,2412),Vector2(800,1280)]:
 		app.size=dims
 		app._layout()
-		for screen_name in ["home","bar","piano","football","fluid"]:
+		for screen_name in ["home","bar","piano","football","fluid","path"]:
 			app.open_screen(screen_name)
 			await get_tree().process_frame
 			var view: GameScreen=app.current

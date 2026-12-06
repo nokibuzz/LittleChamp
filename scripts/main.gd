@@ -55,6 +55,7 @@ func open_screen(destination: String) -> void:
 		"piano": current=preload("res://scripts/piano.gd").new()
 		"football": current=preload("res://scripts/football.gd").new()
 		"fluid": current=preload("res://scripts/fluid.gd").new()
+		"path": current=preload("res://scripts/path.gd").new()
 		_: current=preload("res://scripts/home.gd").new()
 	current.size=Vector2(720,1280)
 	_apply_frame(current,false)
